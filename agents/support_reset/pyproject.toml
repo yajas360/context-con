@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trail-support-reset-agent"
+version = "0.1.0"
+description = "Support and account-recovery detection agent for Trail"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0,<3.0",
+]
+
+[tool.setuptools]
+packages = ["agents.support_reset"]
+
+[tool.setuptools.package-dir]
+"agents.support_reset" = "."
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = ["..", "../.."]
+testpaths = ["tests"]
