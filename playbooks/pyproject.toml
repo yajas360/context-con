@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trail-playbooks"
+version = "0.1.0"
+description = "Configurable YAML playbook thresholds and auditable reason templates for Trail"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0,<3.0",
+    "pyyaml>=6.0,<7.0",
+]
+
+[tool.setuptools]
+packages = ["playbooks"]
+
+[tool.setuptools.package-dir]
+playbooks = "."
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = [".."]
+testpaths = ["tests"]
