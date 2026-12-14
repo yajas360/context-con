@@ -1,0 +1,70 @@
+scenario_id: "ato_classic"
+name: "Classic 4-Stage ATO"
+description: "Low-signal multi-channel sequence: credential burst -> new device -> password reset & contact change -> micro test payment -> drain attempt."
+expected_outcome: "block"
+events:
+  - event_id: "evt_ato_01"
+    account_id: "acct_1042"
+    channel: "login"
+    event_type: "credential_burst"
+    timestamp: "2026-12-08T12:00:00Z"
+    ip: "185.220.101.4"
+    asn: "AS205100"
+    device_fingerprint: "fp_9a8b7c"
+    metadata:
+      failed_attempts: 7
+      window_sec: 120
+      known_device: false
+
+  - event_id: "evt_ato_02"
+    account_id: "acct_1042"
+    channel: "device"
+    event_type: "new_device_fingerprint"
+    timestamp: "2026-12-08T12:03:00Z"
+    ip: "185.220.101.4"
+    asn: "AS205100"
+    device_fingerprint: "fp_9a8b7c"
+    metadata:
+      os: "Linux x86_64"
+      browser: "HeadlessChrome"
+
+  - event_id: "evt_ato_03"
+    account_id: "acct_1042"
+    channel: "support_reset"
+    event_type: "password_reset"
+    timestamp: "2026-12-08T12:07:00Z"
+    ip: "185.220.101.4"
+    asn: "AS205100"
+    device_fingerprint: "fp_9a8b7c"
+    contact_hash: "sha256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    metadata:
+      known_device: false
+      mfa_verified: false
+
+  - event_id: "evt_ato_04"
+    account_id: "acct_1042"
+    channel: "transaction"
+    event_type: "small_test_payment"
+    timestamp: "2026-12-08T12:12:00Z"
+    ip: "185.220.101.4"
+    asn: "AS205100"
+    device_fingerprint: "fp_9a8b7c"
+    payee_id: "payee_889"
+    metadata:
+      amount: 1.50
+      currency: "USD"
+      new_payee: true
+
+  - event_id: "evt_ato_05"
+    account_id: "acct_1042"
+    channel: "transaction"
+    event_type: "velocity_spike"
+    timestamp: "2026-12-08T12:18:00Z"
+    ip: "185.220.101.4"
+    asn: "AS205100"
+    device_fingerprint: "fp_9a8b7c"
+    payee_id: "payee_889"
+    metadata:
+      amount: 4950.00
+      currency: "USD"
+      drain_attempt: true

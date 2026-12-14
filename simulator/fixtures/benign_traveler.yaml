@@ -1,0 +1,43 @@
+scenario_id: "benign_traveler"
+name: "Benign Traveler False-Positive Control"
+description: "Legitimate user logging in from travel IP on a known device and completing a verified password reset."
+expected_outcome: "allow"
+events:
+  - event_id: "evt_benign_01"
+    account_id: "acct_2001"
+    channel: "login"
+    event_type: "ip_asn_change"
+    timestamp: "2026-12-08T14:00:00Z"
+    ip: "203.0.113.45"
+    asn: "AS4766"
+    device_fingerprint: "fp_trusted_macbook_01"
+    metadata:
+      failed_attempts: 0
+      known_device: true
+      travel_geo: "Seoul, KR"
+
+  - event_id: "evt_benign_02"
+    account_id: "acct_2001"
+    channel: "support_reset"
+    event_type: "password_reset"
+    timestamp: "2026-12-08T14:05:00Z"
+    ip: "203.0.113.45"
+    asn: "AS4766"
+    device_fingerprint: "fp_trusted_macbook_01"
+    metadata:
+      known_device: true
+      mfa_verified: true
+
+  - event_id: "evt_benign_03"
+    account_id: "acct_2001"
+    channel: "transaction"
+    event_type: "regular_payment"
+    timestamp: "2026-12-08T14:15:00Z"
+    ip: "203.0.113.45"
+    asn: "AS4766"
+    device_fingerprint: "fp_trusted_macbook_01"
+    payee_id: "payee_trusted_airline"
+    metadata:
+      amount: 185.00
+      currency: "USD"
+      known_payee: true

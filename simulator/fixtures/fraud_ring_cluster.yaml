@@ -1,0 +1,77 @@
+scenario_id: "fraud_ring_cluster"
+name: "Coordinated Fraud Ring"
+description: "Four compromised accounts sharing device fingerprint, exit IP, mule payee, and recovery contact hash."
+expected_outcome: "block"
+events:
+  - event_id: "evt_ring_01"
+    account_id: "acct_ring_01"
+    channel: "login"
+    event_type: "ip_asn_change"
+    timestamp: "2026-12-08T13:00:00Z"
+    ip: "185.220.101.77"
+    asn: "AS205100"
+    device_fingerprint: "fp_ring_mule_01"
+    metadata:
+      failed_attempts: 4
+      window_sec: 90
+
+  - event_id: "evt_ring_02"
+    account_id: "acct_ring_01"
+    channel: "device"
+    event_type: "device_reuse_across_accounts"
+    timestamp: "2026-12-08T13:02:00Z"
+    ip: "185.220.101.77"
+    device_fingerprint: "fp_ring_mule_01"
+    metadata:
+      shared_accounts:
+        - "acct_ring_01"
+        - "acct_ring_02"
+
+  - event_id: "evt_ring_03"
+    account_id: "acct_ring_02"
+    channel: "support_reset"
+    event_type: "contact_detail_change"
+    timestamp: "2026-12-08T13:04:00Z"
+    ip: "185.220.101.77"
+    device_fingerprint: "fp_ring_mule_01"
+    contact_hash: "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    metadata:
+      change_field: "email"
+
+  - event_id: "evt_ring_04"
+    account_id: "acct_ring_02"
+    channel: "transaction"
+    event_type: "payee_change"
+    timestamp: "2026-12-08T13:06:00Z"
+    ip: "185.220.101.77"
+    device_fingerprint: "fp_ring_mule_01"
+    payee_id: "payee_mule_889"
+    metadata:
+      amount: 2.00
+      currency: "USD"
+
+  - event_id: "evt_ring_05"
+    account_id: "acct_ring_03"
+    channel: "device"
+    event_type: "device_reuse_across_accounts"
+    timestamp: "2026-12-08T13:08:00Z"
+    ip: "185.220.101.77"
+    device_fingerprint: "fp_ring_mule_01"
+    metadata:
+      shared_accounts:
+        - "acct_ring_01"
+        - "acct_ring_02"
+        - "acct_ring_03"
+
+  - event_id: "evt_ring_06"
+    account_id: "acct_ring_04"
+    channel: "transaction"
+    event_type: "small_test_payment"
+    timestamp: "2026-12-08T13:10:00Z"
+    ip: "185.220.101.77"
+    device_fingerprint: "fp_ring_mule_01"
+    payee_id: "payee_mule_889"
+    contact_hash: "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    metadata:
+      amount: 1.00
+      currency: "USD"
