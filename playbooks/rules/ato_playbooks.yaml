@@ -1,0 +1,95 @@
+version: "1.0"
+rules:
+  - rule_id: "PB-ATO-005"
+    name: "Confirmed Pattern Multi-Channel Block"
+    description: "Immediately block accounts matching a verified attacker pattern across multiple channels."
+    priority: 100
+    enabled: true
+    action: "block"
+    min_trail_score: 0.70
+    max_trail_score: 1.00
+    min_channels: 2
+    stages:
+      - "takeover_in_progress"
+      - "draining_imminent"
+    requires_ring_link: false
+    requires_confirmed_pattern: true
+    reason_template: >-
+      Blocked: Account {account_id} matched confirmed attacker pattern(s) [{matched_patterns}]
+      across {channel_count} channel(s) ({signal_summary}; entities: {entity_summary})
+      with trail score {trail_score:.2f} at stage '{stage}', matching playbook {rule_id}.
+
+  - rule_id: "PB-ATO-004"
+    name: "Cross-Channel Draining Imminent Block"
+    description: "Block accounts exhibiting a coordinated multi-channel takeover trail reaching draining_imminent."
+    priority: 90
+    enabled: true
+    action: "block"
+    min_trail_score: 0.80
+    max_trail_score: 1.00
+    min_channels: 3
+    stages:
+      - "draining_imminent"
+    requires_ring_link: false
+    requires_confirmed_pattern: false
+    reason_template: >-
+      Blocked: Cross-channel ATO trail ({signal_summary}; entities: {entity_summary})
+      across {channel_count} channels reached stage '{stage}' with trail score {trail_score:.2f},
+      matching playbook {rule_id}.
+
+  - rule_id: "PB-ATO-003"
+    name: "Fraud Ring Neighbor Step-Up Challenge"
+    description: "Challenge accounts linked to a detected or propagated fraud ring cluster."
+    priority: 80
+    enabled: true
+    action: "challenge"
+    min_trail_score: 0.45
+    max_trail_score: 1.00
+    min_channels: 1
+    stages:
+      - "recon"
+      - "takeover_in_progress"
+      - "draining_imminent"
+    requires_ring_link: true
+    requires_confirmed_pattern: false
+    reason_template: >-
+      Challenged: Account {account_id} is linked to fraud ring {ring_id} with trail score
+      {trail_score:.2f} ({signal_summary}; entities: {entity_summary}), matching playbook {rule_id}.
+
+  - rule_id: "PB-ATO-002"
+    name: "Multi-Channel Takeover In Progress Challenge"
+    description: "Require step-up verification when multi-channel probes indicate active takeover."
+    priority: 70
+    enabled: true
+    action: "challenge"
+    min_trail_score: 0.55
+    max_trail_score: 1.00
+    min_channels: 2
+    stages:
+      - "takeover_in_progress"
+      - "draining_imminent"
+    requires_ring_link: false
+    requires_confirmed_pattern: false
+    reason_template: >-
+      Challenged: Multi-channel risk trail ({signal_summary}; entities: {entity_summary})
+      across {channel_count} channels reached stage '{stage}' (score {trail_score:.2f}),
+      matching playbook {rule_id}.
+
+  - rule_id: "PB-ATO-001"
+    name: "Baseline Benign Allow"
+    description: "Allow low-risk or isolated benign activity below step-up thresholds."
+    priority: 10
+    enabled: true
+    action: "allow"
+    min_trail_score: 0.00
+    max_trail_score: 0.5499
+    min_channels: 0
+    stages:
+      - "benign"
+      - "recon"
+    requires_ring_link: false
+    requires_confirmed_pattern: false
+    reason_template: >-
+      Allowed: Account {account_id} activity ({signal_summary}; entities: {entity_summary})
+      remains within baseline risk thresholds at stage '{stage}' (score {trail_score:.2f}),
+      matching playbook {rule_id}.
